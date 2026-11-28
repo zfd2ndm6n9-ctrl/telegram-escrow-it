@@ -123,14 +123,15 @@ function euroDisplayToNumberLocal(priceEur: string): number | null {
 }
 
 /**
- * Split commerciale in € per messaggio di rilascio (UI only).
- * - feePayer seller: 95% seller · 5% fee (2.5/2.5 se collab)
- * - feePayer buyer: 100% prezzo → seller · 5% fee (buyer ha depositato +5%)
+ * Importi commerciali in € per messaggio di rilascio (UI only).
+ * Sempre una sola riga fee/admin = 5% totale — lo split invito 2.5/2.5
+ * resta solo on-chain / backend, mai in copy utente.
+ * - feePayer seller: 95% seller · 5% admin
+ * - feePayer buyer: 100% prezzo → seller · 5% admin (buyer ha depositato +5%)
  */
 export function commercialReleaseSplitEur(deal: Deal): {
   sellerEur: string;
   adminEur: string;
-  collaboratorEur?: string;
   totalEur: string;
 } | null {
   const raw = deal.priceEur?.trim();
@@ -139,26 +140,15 @@ export function commercialReleaseSplitEur(deal: Deal): {
   const total = Number(normalized);
   if (!Number.isFinite(total) || total <= 0) return null;
 
-  const hasCollab = Boolean(deal.collaboratorWallet?.trim());
   const feeTotal = Math.round(total * 0.05 * 100) / 100;
   const sellerPays = effectiveFeePayer(deal.feePayer) === "seller";
   const seller = sellerPays
     ? Math.round((total - feeTotal) * 100) / 100
     : total;
-  if (!hasCollab) {
-    return {
-      totalEur: formatEuroNumber(total),
-      sellerEur: formatEuroNumber(seller),
-      adminEur: formatEuroNumber(feeTotal),
-    };
-  }
-  const collab = Math.round(total * 0.025 * 100) / 100;
-  const admin = Math.round((feeTotal - collab) * 100) / 100;
   return {
     totalEur: formatEuroNumber(total),
     sellerEur: formatEuroNumber(seller),
-    adminEur: formatEuroNumber(admin),
-    collaboratorEur: formatEuroNumber(collab),
+    adminEur: formatEuroNumber(feeTotal),
   };
 }
 

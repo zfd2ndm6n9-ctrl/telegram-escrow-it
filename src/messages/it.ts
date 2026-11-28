@@ -1150,15 +1150,12 @@ Scegli: *Paga* o *Chiedi il rimborso*.`;
     const seller = mentionUser(deal.sellerUsername, deal.sellerId, "seller");
     const split = commercialReleaseSplitEur(deal);
     if (split) {
-      const lines = [
+      // Una sola riga fee/admin = 5% totale (split invito silenzioso on-chain).
+      return [
         `✅ *Rilascio completato* (#${deal.id}).`,
         `• ${seller}: *${split.sellerEur} €*`,
         `• admin: *${split.adminEur} €*`,
-      ];
-      if (split.collaboratorEur && split.collaboratorEur !== "0") {
-        lines.push(`• collaboratore: *${split.collaboratorEur} €*`);
-      }
-      return lines.join("\n");
+      ].join("\n");
     }
     // Fallback senza priceEur (deal legacy): niente wallet/pubkey in chiaro.
     return `✅ *Rilascio completato* (#${deal.id}).\n• ${seller}: *${sol} ${deal.asset}*\n• admin: fee trattenuta`;

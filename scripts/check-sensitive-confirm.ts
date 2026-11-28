@@ -328,6 +328,35 @@ const baseDeal = {
   assert.ok(!/2\.5%/.test(withCollab));
 }
 
+// Rilascio: una sola riga admin = 5% totale; niente collaboratore / 2.5 / split
+{
+  const priced = {
+    ...baseDeal,
+    priceEur: "100",
+    feePayer: "seller" as const,
+    collaboratorWallet: "Collab111111111111111111111111111111111111",
+  };
+  const body = it.payoutSuccess(priced, "release", "sig123", "1.0");
+  assert.match(body, /Rilascio completato/);
+  assert.match(body, /• @seller\\_y: \*95 €\*/);
+  assert.match(body, /• admin: \*5 €\*/);
+  assert.ok(!/collaboratore/i.test(body));
+  assert.ok(!/2\.5/.test(body));
+  assert.ok(!/2,5/.test(body));
+  assert.ok(!/split/i.test(body));
+  assert.equal((body.match(/• admin:/g) ?? []).length, 1);
+
+  const buyerPays = it.payoutSuccess(
+    { ...priced, feePayer: "buyer" },
+    "release",
+    "sig123",
+    "1.05",
+  );
+  assert.match(buyerPays, /• @seller\\_y: \*100 €\*/);
+  assert.match(buyerPays, /• admin: \*5 €\*/);
+  assert.ok(!/collaboratore/i.test(buyerPays));
+}
+
 // Altre info / Stato in disputa: IN DISPUTA, niente deposito/importo/prezzo
 {
   const disputed = {
