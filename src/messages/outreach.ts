@@ -39,7 +39,7 @@ ${tgEmoji("wave")} Ciao — siamo <b>Escrowita</b> (@ESCROWITAbot).
 
 Per seller e admin: i tuoi utenti verificano chiave e indirizzo sul bot; tu guadagni una quota con un <b>codice invito</b>. ${tgEmoji("gem")}
 
-Disponibile <b>24/7</b>, rilascio e rimborso con <b>doppia conferma</b>. Fee <b>5%</b> (con invito <b>2.5% / 2.5%</b>).
+Disponibile <b>24/7</b>, rilascio e rimborso con <b>doppia conferma</b>. Fee <b>5%</b>.
 
 https://t.me/ESCROWITAbot`;
 
